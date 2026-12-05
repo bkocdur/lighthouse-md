@@ -1,72 +1,127 @@
-# lighthouse-md
+# Lighthouse-MD
 
-Run a Google PageSpeed Insights (Lighthouse) audit on any URL and get a **`CLAUDE.md` brief your coding agent can act on directly**: every failing audit with prescriptive fixes, the ranked offenders behind each one, third-party impact, main-thread breakdown, and a do-not-regress list of the audits you currently pass.
+**Free tool to fix PageSpeed Insights issues with AI.** It runs a Google PageSpeed Insights (Lighthouse) audit on any public URL and turns the result into a fix plan that an AI coding agent can follow: every failing audit, the exact files behind it, a short fix for each, real-user Core Web Vitals, and a list of the audits that pass today and must not break.
+
+It ships as a **Claude Code skill**, a **CLI**, a [web app](https://lighthouse-md.com) and a [Chrome extension](https://chromewebstore.google.com/detail/lighthouse-md-pagespeed-a/cphchklbbkhglppapokhdbhnkhghhhnk). No signup. No API key needed.
 
 ```bash
-npx lighthouse-md https://example.com
+npx github:bkocdur/lighthouse-md https://example.com --out LIGHTHOUSE.md
 ```
 
-That writes a `CLAUDE.md` to your current directory. Open your repo with Claude Code (or any coding agent that reads context files) and say: *"read CLAUDE.md and fix the failing audits."*
+Then tell your agent: *"read LIGHTHOUSE.md and fix the failing audits."*
 
-No install, no signup. Prefer a browser? The same engine runs at **[lighthouse-md.com](https://lighthouse-md.com)**.
+## Use it as a Claude Code skill
 
-## Why a CLAUDE.md instead of a raw Lighthouse report?
+With the skill installed, you only say "improve the PageSpeed score of https://example.com". Claude Code runs the audit, reads the brief, fixes the failing audits in your repo, and tells you what is left.
 
-Raw Lighthouse JSON is ~800 KB of nested audit objects; the HTML report is built for humans clicking through accordions. Neither is what a coding agent needs. An agent needs:
+```
+/plugin install lighthouse-md --marketplace bkocdur/lighthouse-md
+```
 
-- **Which audits failed**, with the category score impact
-- **The specific offenders** (this bundle, this image, this stylesheet) so the fix targets real files
-- **A prescriptive one-line fix per audit**, so the agent starts from the right approach instead of rediscovering it
-- **The throttling profile and metric values**, so "verify the fix" means something
-- **A do-not-regress list**: generating a fix is the easy half; generating a fix that does not regress adjacent audits is the hard half
-
-`lighthouse-md` does that transformation in one step.
-
-## Usage
+Other ways to install the same skill:
 
 ```bash
-# default: mobile strategy, writes ./CLAUDE.md
-npx lighthouse-md https://example.com
+# skills CLI (Claude Code, Cursor, Codex and other agents that load SKILL.md)
+npx skills add bkocdur/lighthouse-md
 
-# desktop audit, print to stdout
-npx lighthouse-md https://example.com --strategy desktop --stdout
+# by hand
+git clone https://github.com/bkocdur/lighthouse-md
+cp -r lighthouse-md/skills/lighthouse-md ~/.claude/skills/
+```
 
-# with your own (free) PageSpeed API key for higher quota
-PAGESPEED_API_KEY=xxx npx lighthouse-md https://example.com
+The skill is one file: [`skills/lighthouse-md/SKILL.md`](skills/lighthouse-md/SKILL.md). It tells the agent to fix real-user failures first, to map each offender to a source file, to ask before removing third-party scripts, and not to claim a new score before the change is deployed.
+
+## Use it as a CLI
+
+```bash
+# mobile audit, written to LIGHTHOUSE.md
+npx github:bkocdur/lighthouse-md https://example.com --out LIGHTHOUSE.md
+
+# desktop audit, printed to stdout
+npx github:bkocdur/lighthouse-md https://example.com --strategy desktop --stdout
+
+# for Codex, Cursor, Copilot or Gemini CLI: use the file name your agent reads
+npx github:bkocdur/lighthouse-md https://example.com --out AGENTS.md
 ```
 
 | Option | Meaning |
 |---|---|
-| `--strategy <mobile\|desktop>` | Lighthouse strategy. Default `mobile` (the one Google ranks with). |
-| `--key <API_KEY>` | PageSpeed API key. Also read from `PAGESPEED_API_KEY`. Optional but recommended: keyless requests use a small shared quota that is often exhausted. Get a free key [here](https://developers.google.com/speed/docs/insights/v5/get-started). |
-| `--out <file>` | Output path. Default `./CLAUDE.md`. |
+| `--strategy <mobile\|desktop>` | Lighthouse strategy. Default `mobile`, the one Google ranks with. |
+| `--out <file>` | Output path. Default `./CLAUDE.md`. An existing file that this tool did not write is never overwritten unless you pass `--force`. |
 | `--stdout` | Print the brief instead of writing a file. |
+| `--key <API_KEY>` | Your own PageSpeed API key (also read from `PAGESPEED_API_KEY`). The audit then goes straight to Google. Free key [here](https://developers.google.com/speed/docs/insights/v5/get-started). |
+| `--direct` | No key, straight to Google's keyless quota. It is small and often exhausted. |
+| `--force` | Overwrite an existing file. |
+
+Needs Node 18 or later.
+
+## Works with
+
+- **Claude Code**: the skill above, or the CLI
+- **OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI, Windsurf, Aider**: write the brief to the file your tool reads (for example `--out AGENTS.md`), or point the agent at `LIGHTHOUSE.md`
+- **ChatGPT, Gemini, Claude and any other AI assistant**: run with `--stdout` and paste the brief into the chat
+- **Any public page** that Google PageSpeed Insights can reach. Not `localhost`, not pages behind a login.
 
 ## What the brief contains
 
-- Current scores for Performance, Accessibility, Best Practices, SEO
-- Core Web Vitals and lab metrics with the throttling profile used
-- Every failing audit: what it measures, measured value, estimated savings, ranked offenders, and a prescriptive fix
-- Third-party code impact and main-thread work breakdown
-- Stack-pack guidance when Lighthouse detects your framework
-- A "do not regress" list of currently passing audits
+- Scores for the five Lighthouse categories: Performance, Accessibility, Best Practices, SEO and Agentic Browsing
+- Real-user Core Web Vitals from the Chrome UX Report (last 28 days), when Google has data for the page or site, with a passing or failing verdict
+- Lab metrics (LCP, CLS, TBT, FCP, Speed Index) and the throttling profile used
+- Every failing audit: what it measures, the measured value, the estimated savings, the ranked offenders and a short fix
+- Third-party code impact and main-thread work by category
+- Framework advice when Lighthouse detects your stack
+- A "do not regress" list of the audits that pass today
 
-## How does it work?
+## Why not paste the raw Lighthouse report into the agent?
 
-One request to the public [PageSpeed Insights API](https://developers.google.com/speed/docs/insights/v5/about) (the hosted Lighthouse that powers pagespeed.web.dev), then a pure transformation of the response into agent-ready markdown. Your URL goes to Google's API and nowhere else. No telemetry, no accounts.
+Raw Lighthouse JSON is about 800 KB of nested audit objects. The HTML report is built for people clicking through accordions. Pasting either into an agent loses the structure, and nothing tells the agent what already works. An agent needs:
+
+- **Which audits failed**, and how much each one costs
+- **The specific offenders** (this bundle, this image, this stylesheet), so the fix targets real files
+- **A short fix per audit**, so it starts from the right approach
+- **The metric values and throttling profile**, so "verify the fix" means something
+- **A do-not-regress list.** Generating a fix is the easy half. Generating a fix that does not break an adjacent audit is the hard half.
+
+## FAQ
+
+**Is it free?**
+Yes. The CLI, the skill, the web app and the Chrome extension are free, with no account.
+
+**Is there an AI tool that fixes PageSpeed Insights issues?**
+This is the planning half of one. Lighthouse-MD does not change your code. It writes the fix plan, and your AI coding agent (Claude Code, Codex, Cursor, Copilot, Gemini CLI) makes the changes in your repo for you to review.
+
+**Will it improve my PageSpeed Insights score?**
+It shows the agent what lowers the score and which files cause it. The score moves when those fixes are deployed. Run the audit again to check.
+
+**How do I use Claude Code to improve my Lighthouse score?**
+Install the skill, then ask Claude Code to improve the score of your public URL. Or run the CLI and tell Claude Code to read `LIGHTHOUSE.md` and fix the failing audits.
+
+**Does it work on localhost?**
+No. Google runs the audit, so the URL must be public. Use a preview deploy, or run Lighthouse locally in Chrome DevTools.
+
+**Do I need a PageSpeed API key?**
+No. Without a key the audit runs through lighthouse-md.com. With your own key it goes straight to Google.
+
+## How it works, and where your URL goes
+
+One PageSpeed Insights run (the hosted Lighthouse behind pagespeed.web.dev), then a plain transformation of the response into markdown. No model is involved in writing the brief, so the same audit always gives the same brief.
+
+- **Default:** the URL goes to `lighthouse-md.com`, which calls Google PageSpeed Insights with its own key. The site keeps anonymous daily counts of which audits fail, with no URL attached. [Privacy policy](https://lighthouse-md.com/privacy).
+- **With `--key` or `--direct`:** the URL goes to Google's API and nowhere else.
+- Nothing from your repo is sent anywhere. The CLI has no telemetry.
 
 ## Fix guides
 
-Each failing audit in the brief links to a plain-English fix guide with code examples, from the [Lighthouse audits explained](https://lighthouse-md.com/audits/) library: [LCP](https://lighthouse-md.com/audits/largest-contentful-paint), [CLS](https://lighthouse-md.com/audits/cumulative-layout-shift), [TBT](https://lighthouse-md.com/audits/total-blocking-time), [render-blocking resources](https://lighthouse-md.com/audits/render-blocking-resources), [unused JavaScript](https://lighthouse-md.com/audits/reduce-unused-javascript), [canonical tags](https://lighthouse-md.com/audits/canonical-tag), and more.
+Each failing audit has a plain-language fix guide with code examples in the [Lighthouse audits explained](https://lighthouse-md.com/audits/) library: [LCP](https://lighthouse-md.com/audits/largest-contentful-paint), [CLS](https://lighthouse-md.com/audits/cumulative-layout-shift), [TBT](https://lighthouse-md.com/audits/total-blocking-time), [render-blocking resources](https://lighthouse-md.com/audits/render-blocking-resources), [unused JavaScript](https://lighthouse-md.com/audits/reduce-unused-javascript), [canonical tags](https://lighthouse-md.com/audits/canonical-tag) and more. Every guide is also served as raw markdown for agents: add `.md` to the URL.
 
 ## Data: how bad is web performance in the wild?
 
-We ran this exact pipeline over **269 live Shopify and DTC storefronts** in July 2026. Median mobile Performance score: **48**. Median LCP: **10.0 seconds**. Not one recognizable brand cracked 50. Full study with charts and methodology: [Mobile Lighthouse performance across 269 Shopify stores](https://lighthouse-md.com/reports/shopify-lighthouse-performance-2026). The dataset is in [`data/shopify-lighthouse-2026.csv`](data/shopify-lighthouse-2026.csv) (CC BY 4.0).
+We ran this pipeline over **269 live Shopify and DTC storefronts** in July 2026. Median mobile Performance score: **48**. Median LCP: **10.0 seconds**. Full study with charts and method: [Mobile Lighthouse performance across 269 Shopify stores](https://lighthouse-md.com/reports/shopify-lighthouse-performance-2026). The dataset is in [`data/shopify-lighthouse-2026.csv`](data/shopify-lighthouse-2026.csv) (CC BY 4.0).
 
 ## Related
 
 - **Web app:** [lighthouse-md.com](https://lighthouse-md.com) · paste a URL, copy the brief, or open Claude Code with one click
-- **Chrome extension:** [audit the active tab](https://chromewebstore.google.com/search/lighthouse-md) in one click
+- **Chrome extension:** [audit the active tab](https://chromewebstore.google.com/detail/lighthouse-md-pagespeed-a/cphchklbbkhglppapokhdbhnkhghhhnk) in one click
 - **Shopify app:** [Lighthouse-md on the App Store](https://apps.shopify.com/lighthouse-md) · the same audit inside your Shopify admin, with weekly tracking and Sidekick answers. 3 audits free.
 - **Audit library:** [lighthouse-md.com/audits](https://lighthouse-md.com/audits/) · every guide also served as raw `.md` for agents
 

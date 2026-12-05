@@ -1,0 +1,17 @@
+{
+  "name": "lighthouse-md",
+  "description": "Lighthouse-MD: audit a public URL with Google PageSpeed Insights and fix the failing audits from a structured brief.",
+  "owner": {
+    "name": "Baris Kocdur",
+    "url": "https://lighthouse-md.com/about"
+  },
+  "plugins": [
+    {
+      "name": "lighthouse-md",
+      "source": "./",
+      "description": "Audit a public URL with Google PageSpeed Insights (Lighthouse) and fix the failing audits from a structured brief.",
+      "category": "development",
+      "homepage": "https://github.com/bkocdur/lighthouse-md"
+    }
+  ]
+}
