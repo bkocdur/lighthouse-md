@@ -2,7 +2,7 @@
 
 **Free tool to fix PageSpeed Insights issues with AI.** It runs a Google PageSpeed Insights (Lighthouse) audit on any public URL and turns the result into a fix plan that an AI coding agent can follow: every failing audit, the exact files behind it, a short fix for each, real-user Core Web Vitals, and a list of the audits that pass today and must not break.
 
-It ships as a **Claude Code skill**, a **CLI**, a [web app](https://lighthouse-md.com) and a [Chrome extension](https://chromewebstore.google.com/detail/lighthouse-md-pagespeed-a/cphchklbbkhglppapokhdbhnkhghhhnk). No signup. No API key needed.
+It ships as a **Claude Code skill**, a **CLI**, a [web app](https://lighthouse-md.com) and a [Chrome extension](https://chromewebstore.google.com/detail/lighthouse-md-pagespeed-a/cphchklbbkhglppapokhdbhnkhghhhnk). The skill and the CLI need no signup and no API key.
 
 ```bash
 npx github:bkocdur/lighthouse-md https://example.com --out LIGHTHOUSE.md
@@ -85,7 +85,7 @@ Raw Lighthouse JSON is about 800 KB of nested audit objects. The HTML report is 
 ## FAQ
 
 **Is it free?**
-Yes. The CLI, the skill, the web app and the Chrome extension are free, with no account.
+Yes. The CLI and the skill need no signup at all. The web app and the Chrome extension are free too, with no account: they show the scores right away and ask for an email once before the file download.
 
 **Is there an AI tool that fixes PageSpeed Insights issues?**
 This is the planning half of one. Lighthouse-MD does not change your code. It writes the fix plan, and your AI coding agent (Claude Code, Codex, Cursor, Copilot, Gemini CLI) makes the changes in your repo for you to review.
@@ -112,7 +112,7 @@ One PageSpeed Insights run (the hosted Lighthouse behind pagespeed.web.dev), the
 
 ## Fix guides
 
-Each failing audit has a plain-language fix guide with code examples in the [Lighthouse audits explained](https://lighthouse-md.com/audits/) library: [LCP](https://lighthouse-md.com/audits/largest-contentful-paint), [CLS](https://lighthouse-md.com/audits/cumulative-layout-shift), [TBT](https://lighthouse-md.com/audits/total-blocking-time), [render-blocking resources](https://lighthouse-md.com/audits/render-blocking-resources), [unused JavaScript](https://lighthouse-md.com/audits/reduce-unused-javascript), [canonical tags](https://lighthouse-md.com/audits/canonical-tag) and more. Every guide is also served as raw markdown for agents: add `.md` to the URL.
+About 50 of the most common audits have a plain-language fix guide with code examples in the [Lighthouse audits explained](https://lighthouse-md.com/audits/) library: [LCP](https://lighthouse-md.com/audits/largest-contentful-paint), [CLS](https://lighthouse-md.com/audits/cumulative-layout-shift), [TBT](https://lighthouse-md.com/audits/total-blocking-time), [render-blocking resources](https://lighthouse-md.com/audits/render-blocking-resources), [unused JavaScript](https://lighthouse-md.com/audits/reduce-unused-javascript), [canonical tags](https://lighthouse-md.com/audits/canonical-tag) and more. Every guide is also served as raw markdown for agents: add `.md` to the URL.
 
 ## Data: how bad is web performance in the wild?
 

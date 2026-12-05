@@ -24,7 +24,7 @@ You need a **public** URL. Google runs the audit, so it cannot reach `localhost`
 
 ## Step 2. Get the brief
 
-Write the brief to `LIGHTHOUSE.md`. Never write it to `CLAUDE.md` or `AGENTS.md`: those may hold the project's own instructions.
+Write the brief to `LIGHTHOUSE.md`. Never write it to `CLAUDE.md` or `AGENTS.md`: those may hold the project's own instructions. The brief's own first heading says "CLAUDE.md". That is only its title. Keep the file name `LIGHTHOUSE.md`.
 
 ```bash
 npx -y github:bkocdur/lighthouse-md "https://example.com" --out LIGHTHOUSE.md
@@ -35,8 +35,9 @@ Add `--strategy desktop` for the desktop audit. The audit takes 10 to 40 seconds
 No Node? The same brief comes from two HTTP calls:
 
 ```bash
-curl -sS --get "https://lighthouse-md.com/api/analyze" --data-urlencode "url=https://example.com" --data "strategy=mobile" -o /tmp/lighthouse-summary.json
-curl -sS -X POST -H "content-type: application/json" --data-binary @/tmp/lighthouse-summary.json "https://lighthouse-md.com/api/claude-md" -o LIGHTHOUSE.md
+curl -sS --get "https://lighthouse-md.com/api/analyze" --data-urlencode "url=https://example.com" --data "strategy=mobile" -o lighthouse-summary.json
+curl -sS -X POST -H "content-type: application/json" --data-binary @lighthouse-summary.json "https://lighthouse-md.com/api/claude-md" -o LIGHTHOUSE.md
+rm lighthouse-summary.json
 ```
 
 If the audit fails, read the error. The usual causes are a URL Google cannot reach, a page that takes too long to load, or a redirect loop. Report the error to the user instead of retrying in a loop.
@@ -45,20 +46,25 @@ If the audit fails, read the error. The usual causes are a URL Google cannot rea
 
 Read `LIGHTHOUSE.md` fully before changing anything. Then tell the user the plan in a few lines. Order the work like this:
 
-1. **Real-user Core Web Vitals that fail.** If the brief has a "Real-user Core Web Vitals" section and the verdict is FAILING, the failing vital comes first. Google ranks on these numbers, not on the lab score.
-2. **Performance audits with the largest estimated savings.** Usually the LCP element, render-blocking resources, unused JavaScript and image delivery.
-3. **Accessibility, SEO and best-practices failures.** Most are small and exact (a missing `alt`, a link with no name, a missing `lang`). Fix all of them.
-4. **Agentic Browsing checks**, if the brief lists them.
+1. **Real-user Core Web Vitals that fail.** If the brief has a section whose heading starts with "Real-user Core Web Vitals" and its verdict is FAILING, the failing vital comes first. Google ranks on these numbers, not on the lab score. Many sites have no real-user data. Then the section is missing, and the lab data leads.
+2. **Lab metrics that miss their target.** Look at "Core Web Vitals / metrics": LCP over 2.5 s, CLS over 0.1, TBT over 200 ms. Fix the audits that name the cause of that metric (the LCP element, the element that shifts, the long tasks). These audits often carry no "estimated savings" figure. They still come before the ones that do.
+3. **Other Performance audits, by estimated savings.** Render-blocking resources, unused JavaScript, image delivery. Skip to the next one when every offender is third-party code you cannot change (see Step 4).
+4. **Accessibility, SEO and best-practices failures.** Most are small and exact (a missing `alt`, a link with no name, a missing `lang`). Fix all of them.
+
+The brief shows Agentic Browsing only as a count ("2/3 audits passed"). Its failing checks are listed under the category they also belong to, so the steps above already cover them.
+
+Where the brief and this skill disagree, this skill wins. The brief's "Workflow" section mentions grouping commits and re-running the audit on the website: do not commit unless the user asks, and re-run with Step 2.
 
 ## Step 4. Fix
 
 - **Find the real file.** Each audit lists offenders: a script URL, an image, a selector, a DOM snippet. Search the repo for the file name, the path or the snippet. Fix the source, not a build output.
 - **One audit at a time.** Keep each change small enough to review.
 - **Third-party code.** If the offender is on another domain (analytics, chat widget, tag manager, ads), do not edit vendor code. Say what it costs, and offer the options: load it later, load it on interaction, or remove it. Removing a third-party script is a business decision, so ask first.
-- **Do not regress.** The brief ends with the audits that pass today. After each change, check you have not broken one of them. The common mistake is removing something that accessibility or SEO depended on while chasing speed.
+- **No mapped fix.** A few audits say "No prescriptive fix mapped". Work from the offenders and the measured value, and from the guide if one exists.
+- **Do not regress.** The section "Currently passing · DO NOT BREAK" lists the audits that pass today. After each change, check you have not broken one of them. The common mistake is removing something that accessibility or SEO depended on while chasing speed.
 - **Stay in scope.** Do not refactor unrelated code. Do not commit or push unless the user asks.
 
-Each failing audit has a plain-language guide at `https://lighthouse-md.com/audits/<audit-id>` (also served as raw markdown at `https://lighthouse-md.com/audits/<audit-id>.md`). Read it when the short fix in the brief is not enough.
+About 50 common audits have a plain-language guide with code examples. The list is at `https://lighthouse-md.com/audits/index.md`. Pick the guide whose title matches the audit: the URL is a readable slug, not always the audit id (for example `unused-javascript` is at `/audits/reduce-unused-javascript`). Add `.md` to a guide URL for raw markdown. Read a guide when the short fix in the brief is not enough. If no guide matches, carry on without one.
 
 ## Step 5. Verify honestly
 
@@ -66,6 +72,7 @@ PageSpeed Insights measures the **deployed** page. Local edits change nothing in
 
 - Do not claim a new score from local changes.
 - After the user deploys, run Step 2 again and compare metric by metric (LCP, CLS, TBT), not only the score. Lab scores move a few points between runs on their own.
+- Check the `**Generated:**` time at the top of the new brief. Results are cached for a few minutes, so a re-run soon after the previous one can return the old audit. If the time is earlier than the deploy, wait five minutes and run it again.
 - Real-user data covers the last 28 days, so it catches up slowly after a fix.
 - For a check before deploying, `npx lighthouse http://localhost:3000 --view` runs Lighthouse locally. Its numbers differ from Google's servers, so use it to compare before and after, not as the final score.
 
