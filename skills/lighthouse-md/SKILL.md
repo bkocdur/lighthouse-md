@@ -24,7 +24,7 @@ You need a **public** URL. Google runs the audit, so it cannot reach `localhost`
 
 ## Step 2. Get the brief
 
-Write the brief to `LIGHTHOUSE.md`. Never write it to `CLAUDE.md` or `AGENTS.md`: those may hold the project's own instructions. The brief's own first heading says "CLAUDE.md". That is only its title. Keep the file name `LIGHTHOUSE.md`.
+Write the brief to `LIGHTHOUSE.md`. Never write it to `CLAUDE.md` or `AGENTS.md`: those hold the project's own instructions.
 
 ```bash
 npx -y github:bkocdur/lighthouse-md "https://example.com" --out LIGHTHOUSE.md

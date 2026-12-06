@@ -5,10 +5,10 @@
 It ships as a **Claude Code skill**, a **CLI**, a [web app](https://lighthouse-md.com) and a [Chrome extension](https://chromewebstore.google.com/detail/lighthouse-md-pagespeed-a/cphchklbbkhglppapokhdbhnkhghhhnk). The skill and the CLI need no signup and no API key.
 
 ```bash
-npx github:bkocdur/lighthouse-md https://example.com --out LIGHTHOUSE.md
+npx github:bkocdur/lighthouse-md https://example.com
 ```
 
-Then tell your agent: *"read LIGHTHOUSE.md and fix the failing audits."*
+It writes `LIGHTHOUSE.md`. Then tell your agent: *"read LIGHTHOUSE.md and fix the failing audits."*
 
 ## Use it as a Claude Code skill
 
@@ -34,20 +34,20 @@ The skill is one file: [`skills/lighthouse-md/SKILL.md`](skills/lighthouse-md/SK
 ## Use it as a CLI
 
 ```bash
-# mobile audit, written to LIGHTHOUSE.md
-npx github:bkocdur/lighthouse-md https://example.com --out LIGHTHOUSE.md
+# mobile audit, written to ./LIGHTHOUSE.md
+npx github:bkocdur/lighthouse-md https://example.com
 
 # desktop audit, printed to stdout
 npx github:bkocdur/lighthouse-md https://example.com --strategy desktop --stdout
 
-# for Codex, Cursor, Copilot or Gemini CLI: use the file name your agent reads
-npx github:bkocdur/lighthouse-md https://example.com --out AGENTS.md
+# another path or name
+npx github:bkocdur/lighthouse-md https://example.com --out docs/LIGHTHOUSE.md
 ```
 
 | Option | Meaning |
 |---|---|
 | `--strategy <mobile\|desktop>` | Lighthouse strategy. Default `mobile`, the one Google ranks with. |
-| `--out <file>` | Output path. Default `./CLAUDE.md`. An existing file that this tool did not write is never overwritten unless you pass `--force`. |
+| `--out <file>` | Output path. Default `./LIGHTHOUSE.md` (it was `./CLAUDE.md` before v0.3.0). An existing file that this tool did not write is never overwritten unless you pass `--force`. |
 | `--stdout` | Print the brief instead of writing a file. |
 | `--key <API_KEY>` | Your own PageSpeed API key (also read from `PAGESPEED_API_KEY`). The audit then goes straight to Google. Free key [here](https://developers.google.com/speed/docs/insights/v5/get-started). |
 | `--direct` | No key, straight to Google's keyless quota. It is small and often exhausted. |
@@ -58,7 +58,7 @@ Needs Node 18 or later.
 ## Works with
 
 - **Claude Code**: the skill above, or the CLI
-- **OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI, Windsurf, Aider**: write the brief to the file your tool reads (for example `--out AGENTS.md`), or point the agent at `LIGHTHOUSE.md`
+- **OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI, Windsurf, Aider**: run the CLI and tell the agent to read `LIGHTHOUSE.md`. The same file works for every tool
 - **ChatGPT, Gemini, Claude and any other AI assistant**: run with `--stdout` and paste the brief into the chat
 - **Any public page** that Google PageSpeed Insights can reach. Not `localhost`, not pages behind a login.
 
@@ -95,6 +95,9 @@ It shows the agent what lowers the score and which files cause it. The score mov
 
 **How do I use Claude Code to improve my Lighthouse score?**
 Install the skill, then ask Claude Code to improve the score of your public URL. Or run the CLI and tell Claude Code to read `LIGHTHOUSE.md` and fix the failing audits.
+
+**Why LIGHTHOUSE.md and not CLAUDE.md or AGENTS.md?**
+`CLAUDE.md` and `AGENTS.md` hold your project's standing instructions, and your agent loads them in every session. A page speed audit is a one-off brief. So the plan goes into its own file, `LIGHTHOUSE.md`, and never overwrites yours. Every agent can read it: tell Claude Code, Codex, Cursor or Copilot to read `LIGHTHOUSE.md`.
 
 **Does it work on localhost?**
 No. Google runs the audit, so the URL must be public. Use a preview deploy, or run Lighthouse locally in Chrome DevTools.

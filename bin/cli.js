@@ -8,7 +8,9 @@ const { runPageSpeed, buildClaudeMd } = require('../lib/pagespeed');
 
 const pkg = require('../package.json');
 const HOSTED = 'https://lighthouse-md.com';
-const BRIEF_HEADING = '# CLAUDE.md · PageSpeed Fix Plan';
+// First line of a brief this tool wrote. Briefs made before 2026-12-06 start
+// with "# CLAUDE.md", newer ones with "# LIGHTHOUSE.md". Both count as ours.
+const BRIEF_HEADING = /^# (LIGHTHOUSE|CLAUDE)\.md · PageSpeed Fix Plan/;
 
 const HELP = `lighthouse-md v${pkg.version}
 Turn a PageSpeed Insights audit into a fix plan for your AI coding agent.
@@ -18,8 +20,8 @@ Usage:
 
 Options:
   --strategy <mobile|desktop>  Lighthouse strategy (default: mobile)
-  --out <file>                 Output file (default: ./CLAUDE.md). Use
-                               AGENTS.md, GEMINI.md or any name your agent reads.
+  --out <file>                 Output file (default: ./LIGHTHOUSE.md). Tell
+                               your agent to read it. Any other name works.
   --stdout                     Print to stdout instead of writing a file
   --force                      Overwrite an existing file that this tool
                                did not write
@@ -35,15 +37,15 @@ Without --key or --direct the audit runs through lighthouse-md.com, which
 calls PageSpeed Insights for you. No key and no signup needed.
 
 Examples:
-  npx github:bkocdur/lighthouse-md https://example.com --out LIGHTHOUSE.md
+  npx github:bkocdur/lighthouse-md https://example.com
   npx github:bkocdur/lighthouse-md https://example.com --strategy desktop --stdout
-  PAGESPEED_API_KEY=xxx lighthouse-md https://example.com --out AGENTS.md
+  PAGESPEED_API_KEY=xxx lighthouse-md https://example.com --out docs/LIGHTHOUSE.md
 
 Web version (no install): https://lighthouse-md.com
 `;
 
 function parseArgs(argv) {
-  const args = { strategy: 'mobile', out: 'CLAUDE.md', stdout: false };
+  const args = { strategy: 'mobile', out: 'LIGHTHOUSE.md', stdout: false };
   const rest = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -102,9 +104,9 @@ async function runHosted({ url, strategy }) {
   const outPath = path.resolve(args.out);
   if (!args.stdout && !args.force && fs.existsSync(outPath)) {
     const head = fs.readFileSync(outPath, 'utf8').slice(0, 200);
-    if (!head.startsWith(BRIEF_HEADING)) {
+    if (!BRIEF_HEADING.test(head)) {
       console.error(`${outPath} already exists and was not written by lighthouse-md.`);
-      console.error('Pick another name with --out (for example --out LIGHTHOUSE.md), or pass --force to overwrite it.');
+      console.error('Pick another name with --out (for example --out PAGESPEED.md), or pass --force to overwrite it.');
       process.exit(1);
     }
   }

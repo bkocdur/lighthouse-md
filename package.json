@@ -1,6 +1,6 @@
 {
   "name": "lighthouse-md",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Free CLI and Claude Code skill that turns a Google PageSpeed Insights (Lighthouse) audit into a fix plan for AI coding agents: every failing audit, ranked offenders, prescriptive fixes, real-user Core Web Vitals and a do-not-regress list.",
   "bin": {
     "lighthouse-md": "bin/cli.js"

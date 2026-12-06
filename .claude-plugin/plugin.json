@@ -1,6 +1,6 @@
 {
   "name": "lighthouse-md",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Audit a public URL with Google PageSpeed Insights (Lighthouse) and fix the failing audits from a structured brief: offenders, fixes, real-user Core Web Vitals and a do-not-regress list.",
   "author": {
     "name": "Baris Kocdur",
