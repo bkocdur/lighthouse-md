@@ -5,7 +5,7 @@
 It ships as a **Claude Code skill**, a **CLI**, a [web app](https://lighthouse-md.com) and a [Chrome extension](https://chromewebstore.google.com/detail/lighthouse-md-pagespeed-a/cphchklbbkhglppapokhdbhnkhghhhnk). The skill and the CLI need no signup and no API key.
 
 ```bash
-npx github:bkocdur/lighthouse-md https://example.com
+npx lighthouse-md https://example.com
 ```
 
 It writes `LIGHTHOUSE.md`. Then tell your agent: *"read LIGHTHOUSE.md and fix the failing audits."*
@@ -35,13 +35,13 @@ The skill is one file: [`skills/lighthouse-md/SKILL.md`](skills/lighthouse-md/SK
 
 ```bash
 # mobile audit, written to ./LIGHTHOUSE.md
-npx github:bkocdur/lighthouse-md https://example.com
+npx lighthouse-md https://example.com
 
 # desktop audit, printed to stdout
-npx github:bkocdur/lighthouse-md https://example.com --strategy desktop --stdout
+npx lighthouse-md https://example.com --strategy desktop --stdout
 
 # another path or name
-npx github:bkocdur/lighthouse-md https://example.com --out docs/LIGHTHOUSE.md
+npx lighthouse-md https://example.com --out docs/LIGHTHOUSE.md
 ```
 
 | Option | Meaning |

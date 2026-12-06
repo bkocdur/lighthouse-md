@@ -37,8 +37,8 @@ Without --key or --direct the audit runs through lighthouse-md.com, which
 calls PageSpeed Insights for you. No key and no signup needed.
 
 Examples:
-  npx github:bkocdur/lighthouse-md https://example.com
-  npx github:bkocdur/lighthouse-md https://example.com --strategy desktop --stdout
+  npx lighthouse-md https://example.com
+  npx lighthouse-md https://example.com --strategy desktop --stdout
   PAGESPEED_API_KEY=xxx lighthouse-md https://example.com --out docs/LIGHTHOUSE.md
 
 Web version (no install): https://lighthouse-md.com
