@@ -27,7 +27,7 @@ You need a **public** URL. Google runs the audit, so it cannot reach `localhost`
 Write the brief to `LIGHTHOUSE.md`. Never write it to `CLAUDE.md` or `AGENTS.md`: those hold the project's own instructions.
 
 ```bash
-npx -y github:bkocdur/lighthouse-md "https://example.com" --out LIGHTHOUSE.md
+npx -y lighthouse-md@0.3.0 "https://example.com" --out LIGHTHOUSE.md
 ```
 
 Add `--strategy desktop` for the desktop audit. The audit takes 10 to 40 seconds.
@@ -87,6 +87,7 @@ End with a short summary:
 
 ## What this skill sends where
 
+- The command is pinned to a published npm version (`lighthouse-md@0.3.0`), so it runs the same code every time. Source: https://github.com/bkocdur/lighthouse-md
 - The URL you audit goes to `lighthouse-md.com`, which passes it to Google PageSpeed Insights. Nothing from the repo is sent.
 - lighthouse-md.com keeps anonymous daily counts of which audits fail, with no URL attached. Policy: https://lighthouse-md.com/privacy
-- To skip lighthouse-md.com entirely, set your own free key: `PAGESPEED_API_KEY=... npx -y github:bkocdur/lighthouse-md <url> --out LIGHTHOUSE.md`. The audit then goes straight to Google.
+- To skip lighthouse-md.com entirely, set your own free key: `PAGESPEED_API_KEY=... npx -y lighthouse-md@0.3.0 <url> --out LIGHTHOUSE.md`. The audit then goes straight to Google.
