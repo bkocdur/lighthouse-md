@@ -2,7 +2,7 @@
 
 **Free tool to fix PageSpeed Insights issues with AI.** It runs a Google PageSpeed Insights (Lighthouse) audit on any public URL and turns the result into a fix plan that an AI coding agent can follow: every failing audit, the exact files behind it, a short fix for each, real-user Core Web Vitals, and a list of the audits that pass today and must not break.
 
-It ships as a **Claude Code skill**, a **CLI**, a [web app](https://lighthouse-md.com) and a [Chrome extension](https://chromewebstore.google.com/detail/lighthouse-md-pagespeed-a/cphchklbbkhglppapokhdbhnkhghhhnk). The skill and the CLI need no signup and no API key.
+It ships as a **Claude Code skill**, a **CLI**, a [web app](https://lighthouse-md.com) and a [Chrome extension](https://chromewebstore.google.com/detail/lighthouse-md-pagespeed-a/cphchklbbkhglppapokhdbhnkhghhhnk). The skill and the CLI are open source (MIT) and need no signup and no API key.
 
 ```bash
 npx lighthouse-md https://example.com
@@ -30,6 +30,16 @@ cp -r lighthouse-md/skills/lighthouse-md ~/.claude/skills/
 ```
 
 The skill is one file: [`skills/lighthouse-md/SKILL.md`](skills/lighthouse-md/SKILL.md). It tells the agent to fix real-user failures first, to map each offender to a source file, to ask before removing third-party scripts, and not to claim a new score before the change is deployed.
+
+## The workflow: a Lighthouse performance audit with Claude Code
+
+1. **Audit.** `npx lighthouse-md https://your-site.com` runs PageSpeed Insights on the public URL and writes `LIGHTHOUSE.md`.
+2. **Plan.** Ask Claude Code to read `LIGHTHOUSE.md` and say which failing audits it will fix, in which files. Plan mode works well here.
+3. **Fix.** Let it change the code. The "do not regress" list in the brief tells it which passing audits to leave alone.
+4. **Deploy.** The score is measured on the public page, so nothing moves before the change is live. A preview deploy counts.
+5. **Audit again.** Run the same command. The new brief shows what is left.
+
+The same five steps work with Codex, Cursor, Copilot and Gemini CLI.
 
 ## Use it as a CLI
 
@@ -95,6 +105,9 @@ It shows the agent what lowers the score and which files cause it. The score mov
 
 **How do I use Claude Code to improve my Lighthouse score?**
 Install the skill, then ask Claude Code to improve the score of your public URL. Or run the CLI and tell Claude Code to read `LIGHTHOUSE.md` and fix the failing audits.
+
+**Is this a PageSpeed Insights MCP server for Claude Code?**
+No. It is a skill and a CLI, with no server to configure. An MCP server adds a tool that the agent calls during a session, and the agent then has to interpret what comes back. Lighthouse-MD runs once and leaves a file: the failing audits, the files behind them, a fix for each and the list of audits that must keep passing. It works in agents with no MCP support, and you can read and edit the plan before the agent starts. The two can be used together.
 
 **Why LIGHTHOUSE.md and not CLAUDE.md or AGENTS.md?**
 `CLAUDE.md` and `AGENTS.md` hold your project's standing instructions, and your agent loads them in every session. A page speed audit is a one-off brief. So the plan goes into its own file, `LIGHTHOUSE.md`, and never overwrites yours. Every agent can read it: tell Claude Code, Codex, Cursor or Copilot to read `LIGHTHOUSE.md`.
